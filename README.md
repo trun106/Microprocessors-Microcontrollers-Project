@@ -15,7 +15,7 @@ git clone git@github.com:trun106/Microprocessors-Microcontrollers-Project.git
 - 1 ng quản github + làm số 4
 - 1 ng làm số 2
 - 1 ng làm số 1 + 3
-report viết chung
+- report viết chung
 
 | NO | Phần Việc | Loài Người |
 | -------- | -------- | -------- |
@@ -27,6 +27,6 @@ report viết chung
 | 6 | Report and demo | Toàn bộ |
 
 ## Lưu ý:
-* Clone về và nhớ **tạo branch**
+* Clone về và nhớ **tạo branch** ghi tên giống như phần việc được giao, gọn gọn th
 * Trước khi bắt tay vào làm và trước khi push lên nhánh của mình nhớ git merge để cập nhật các phần việc của các thành viên khác **Tuyệt đối đừng dùng rebase vì nó có thể xóa cái lịch sử commit, trong file pdf có ghi "The commit history is the basis for assessing each member's contribution"**
 * Xóa file nào đó thì cứ xóa bình thường sau đó nhớ **git add** lại rồi commit rồi push lên nhánh của mình **đừng nghĩ đã add rồi sau đó lại xóa thì nó vẫn còn ở staging, git vẫn cập nhật nó trên branch khi mình push**
