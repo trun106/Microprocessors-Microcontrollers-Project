@@ -19,9 +19,9 @@ git clone git@github.com:trun106/Microprocessors-Microcontrollers-Project.git
 
 | NO | Phần Việc | Loài Người |
 | -------- | -------- | -------- |
-| 1 | Scheduler: all functions complete, SCH_Update is O(1), one-shot tasks supported| Unidentified |
-| 2 | State machine design; sensible and safe transitions between modes| Unidentified |
-| 3 | Traffic light functions: automatic, manual, timing adjustment | Unidentified |
+| 1 | Scheduler: all functions complete, SCH_Update is O(1), one-shot tasks supported| Huy |
+| 2 | State machine design; sensible and safe transitions between modes| Tú |
+| 3 | Traffic light functions: automatic, manual, timing adjustment | Huy |
 | 4 | Supporting modules: software timer, button, DHT20, LCD | Trung |
 | 5 | Code organization: hardware/software layer separation, naming conventions, commit history | Trung |
 | 6 | Report and demo | Toàn bộ |
