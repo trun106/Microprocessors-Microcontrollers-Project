@@ -19,7 +19,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-
+#include "scheduler.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -57,12 +57,23 @@ static void MX_USART2_UART_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_TIM2_Init(void);
 /* USER CODE BEGIN PFP */
-
+void led_pa5_toggle_task(void);
+void led_pc9_toggle_task(void);
+void one_shot_task(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void led_pa5_toggle_task(void) {
+    HAL_GPIO_TogglePin(LED_PA5_GPIO_Port, LED_PA5_Pin);
+}
 
+void led_pc9_toggle_task(void) {
+    HAL_GPIO_TogglePin(LED_PC9_GPIO_Port, LED_PC9_Pin);
+}
+void one_shot_task(void) {
+  __NOP(); 
+}
 /* USER CODE END 0 */
 
 /**
@@ -97,6 +108,11 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  SCH_Init();
+  SCH_Add_Task(led_pa5_toggle_task, 0, 50);
+  SCH_Add_Task(led_pc9_toggle_task, 0, 100);
+  SCH_Add_Task(one_shot_task, 200, 0);
+  HAL_TIM_Base_Start_IT(&htim2);
 
   /* USER CODE END 2 */
 
@@ -105,7 +121,7 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-
+    SCH_Dispatch_Tasks();
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -323,7 +339,12 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  if (htim->Instance == TIM2) {
+      SCH_Update();
+  }
+}
 /* USER CODE END 4 */
 
 /**
