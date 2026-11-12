@@ -57,21 +57,21 @@ static void MX_USART2_UART_Init(void);
 static void MX_I2C1_Init(void);
 static void MX_TIM2_Init(void);
 /* USER CODE BEGIN PFP */
-void LED_PA5_Toggle_Task(void);
-void LED_PC9_Toggle_Task(void);
-void one_shot_Task(void);
+void led_pa5_toggle_task(void);
+void led_pc9_toggle_task(void);
+void one_shot_task(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void LED_PA5_Toggle_Task(void) {
+void led_pa5_toggle_task(void) {
     HAL_GPIO_TogglePin(LED_PA5_GPIO_Port, LED_PA5_Pin);
 }
 
-void LED_PC9_Toggle_Task(void) {
+void led_pc9_toggle_task(void) {
     HAL_GPIO_TogglePin(LED_PC9_GPIO_Port, LED_PC9_Pin);
 }
-void one_shot_Task(void) {
+void one_shot_task(void) {
   __NOP(); 
 }
 /* USER CODE END 0 */
@@ -109,9 +109,9 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   SCH_Init();
-  SCH_Add_Task(LED_PA5_Toggle_Task, 0, 50);
-  SCH_Add_Task(LED_PC9_Toggle_Task, 0, 100);
-  SCH_Add_Task(one_shot_Task, 200, 0);
+  SCH_Add_Task(led_pa5_toggle_task, 0, 50);
+  SCH_Add_Task(led_pc9_toggle_task, 0, 100);
+  SCH_Add_Task(one_shot_task, 200, 0);
   HAL_TIM_Base_Start_IT(&htim2);
 
   /* USER CODE END 2 */
