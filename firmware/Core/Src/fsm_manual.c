@@ -9,6 +9,8 @@ static void transition_manual_to_tuning(void) {
     status     = TUNING_RED;
     setTimer(TIMER_BLINK, 500);
     // TRUNGDO: Clear LCD screen and print initial TUNING_RED UI
+    lcd_clear();
+    lcd_show_tuning("TUNE RED", temp_red, "[+]INC [-]DEC");
 }
 
 void fsm_manual_run(void) {
@@ -16,13 +18,17 @@ void fsm_manual_run(void) {
         case MAN_RED1_GREEN2:
             /* Static state: Road 1 Red, Road 2 Green */
             // HUYDO: Set Road 1 RED, Road 2 GREEN using traffic_set()
+            traffic_set(1, RED);
+            traffic_set(2, GREEN);
             // TRUNGDO: Display LCD status "MAN: R1 - G2"
+            lcd_show_manual("R1 - G2");
 
             /* Press BTN_2 (BTN_INC_SWITCH): trigger Amber buffer phase before switching lanes */
             if (isButtonPressed(BTN_INC_SWITCH)) {
                 status = MAN_RED1_AMBER2;
                 setTimer(TIMER_TRAFFIC, time_amber * 1000);
                 // TRUNGDO: Update LCD "WAIT AMBER..."
+                lcd_show_manual("WAIT AMBER...");
             }
 
             /* Press BTN_1 (BTN_MODE): Switch to Tuning mode */
@@ -34,10 +40,13 @@ void fsm_manual_run(void) {
         case MAN_RED1_AMBER2:
             /* Safe buffer phase: Wait for Amber duration to expire (ignore BTN_INC_SWITCH) */
             // HUYDO: Set Road 1 RED, Road 2 AMBER using traffic_set()
+            traffic_set(1, RED);
+            traffic_set(2, AMBER);
 
             if (timer_flag[TIMER_TRAFFIC] == 1) {
                 status = MAN_GREEN1_RED2;
                 // TRUNGDO: Update LCD "MAN: G1 - R2"
+                lcd_show_manual("G1 - R2");
             }
 
             /* If BTN_MODE is pressed: still allow switching to Tuning mode */
@@ -49,13 +58,17 @@ void fsm_manual_run(void) {
         case MAN_GREEN1_RED2:
             /* Static state: Road 1 Green, Road 2 Red */
             // HUYDO: Set Road 1 GREEN, Road 2 RED using traffic_set()
+            traffic_set(1, GREEN);
+            traffic_set(2, RED);
             // TRUNGDO: Display LCD status "MAN: G1 - R2"
+            lcd_show_manual("G1 - R2");
 
             /* Press BTN_2 (BTN_INC_SWITCH): trigger Road 1 Amber buffer phase */
             if (isButtonPressed(BTN_INC_SWITCH)) {
                 status = MAN_AMBER1_RED2;
                 setTimer(TIMER_TRAFFIC, time_amber * 1000);
                 // TRUNGDO: Update LCD "WAIT AMBER..."
+                lcd_show_manual("WAIT AMBER...");
             }
 
             /* Press BTN_1 (BTN_MODE): Switch to Tuning mode */
@@ -67,10 +80,13 @@ void fsm_manual_run(void) {
         case MAN_AMBER1_RED2:
             /* Safe buffer phase: Wait for Road 1 Amber duration to expire */
             // HUYDO: Set Road 1 AMBER, Road 2 RED using traffic_set()
+            traffic_set(1, AMBER);
+            traffic_set(2, RED);
 
             if (timer_flag[TIMER_TRAFFIC] == 1) {
                 status = MAN_RED1_GREEN2;
                 // TRUNGDO: Update LCD "MAN: R1 - G2"
+                lcd_show_manual("R1 - G2");
             }
 
             /* If BTN_MODE is pressed: still allow switching to Tuning mode */
