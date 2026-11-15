@@ -16,5 +16,7 @@ void button_init(void);
 void button_reading(void);
 int isButtonPressed(int index);
 int isButtonPressed1s(int index);
+void button_clear(int index);
+void button_clear_all(void);
 
 #endif /* INC_BUTTON_H_ */

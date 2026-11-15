@@ -1,19 +1,26 @@
 #include "fsm_tuning.h"
 
-static uint8_t blink_state = 0;
+static uint8_t blink_state = 1;
 
 /* Helper to safely exit Tuning mode back to Automatic mode */
 static void transition_tuning_to_auto(void) {
     /* Validate and apply parameters (keep old time_* if constraint fails) */
-    validate_and_apply_timing();
+    if (!validate_and_apply_timing()) {
+        temp_red   = time_red;
+        temp_amber = time_amber;
+        temp_green = time_green;
+    }
 
     count_road1 = time_red;
     count_road2 = time_green;
     status      = AUTO_RED1_GREEN2;
+    // HUYDO: Immediately restore safe AUTO mode lights
+    traffic_set(1, RED);
+    traffic_set(2, GREEN);
+    button_clear_all();
     setTimer(TIMER_TRAFFIC, time_green * 1000);
     setTimer(TIMER_1SEC, 1000);
-    // TRUNGDO: Clear LCD and redisplay AUTO mode UI
-    lcd_clear();
+    // TRUNGDO: Redisplay AUTO mode UI
     lcd_show_auto(RED, count_road1, GREEN, count_road2);
 }
 
@@ -56,7 +63,11 @@ void fsm_tuning_run(void) {
             /* Press BTN_MODE (BTN_1): Switch to Amber light tuning (TUNING_AMBER) */
             if (isButtonPressed(BTN_MODE)) {
                 status = TUNING_AMBER;
-                blink_state = 0;
+                button_clear_all();
+                blink_state = 1;
+                // HUYDO: Immediately turn on AMBER lights on mode switch
+                traffic_set(1, AMBER);
+                traffic_set(2, AMBER);
                 setTimer(TIMER_BLINK, 500);
                 // TRUNGDO: Update LCD title to "TUNE AMBER"
                 lcd_show_tuning("TUNE AMBER", temp_amber, "[+]INC [-]DEC");
@@ -99,7 +110,11 @@ void fsm_tuning_run(void) {
             /* Press BTN_MODE (BTN_1): Switch to Green light tuning (TUNING_GREEN) */
             if (isButtonPressed(BTN_MODE)) {
                 status = TUNING_GREEN;
-                blink_state = 0;
+                button_clear_all();
+                blink_state = 1;
+                // HUYDO: Immediately turn on GREEN lights on mode switch
+                traffic_set(1, GREEN);
+                traffic_set(2, GREEN);
                 setTimer(TIMER_BLINK, 500);
                 // TRUNGDO: Update LCD title to "TUNE GREEN"
                 lcd_show_tuning("TUNE GREEN", temp_green, "[+]INC [-]DEC");

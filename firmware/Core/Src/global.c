@@ -38,9 +38,6 @@ uint8_t validate_and_apply_timing(void) {
         time_green = temp_green;
         return 1;
     }
-    /* Invalid */
-    temp_red   = time_red;
-    temp_amber = time_amber;
-    temp_green = time_green;
+    /* Invalid: return 0 without overwriting temp_* so user can keep tuning */
     return 0;
 }

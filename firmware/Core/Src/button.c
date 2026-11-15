@@ -84,9 +84,11 @@ void button_reading(void) {
                         counterForButtonPress1s[i]++;
                     } else {
                         flagForButtonPress1s[i] = 1;
-                        // Auto-repeat when held > 1s
-                        if ((counterForButtonPress1s[i] - DURATION_FOR_AUTO_INCREASING) % AUTO_REPEAT_CYCLE == 0) {
-                            flagForButtonPressed[i] = 1;
+                        // Auto-repeat when held > 1s ONLY for BTN_2 (INC) and BTN_3 (DEC)
+                        if (i == 1 || i == 2) {
+                            if ((counterForButtonPress1s[i] - DURATION_FOR_AUTO_INCREASING) % AUTO_REPEAT_CYCLE == 0) {
+                                flagForButtonPressed[i] = 1;
+                            }
                         }
                         counterForButtonPress1s[i]++;
                     }
@@ -111,4 +113,20 @@ int isButtonPressed(int index) {
 int isButtonPressed1s(int index) {
     if (index < 0 || index >= NO_OF_BUTTONS) return 0;
     return (flagForButtonPress1s[index] == 1);
+}
+
+void button_clear(int index) {
+    if (index >= 0 && index < NO_OF_BUTTONS) {
+        flagForButtonPressed[index] = 0;
+        flagForButtonPress1s[index] = 0;
+        counterForButtonPress1s[index] = 0;
+    }
+}
+
+void button_clear_all(void) {
+    for (int i = 0; i < NO_OF_BUTTONS; i++) {
+        flagForButtonPressed[i] = 0;
+        flagForButtonPress1s[i] = 0;
+        counterForButtonPress1s[i] = 0;
+    }
 }
