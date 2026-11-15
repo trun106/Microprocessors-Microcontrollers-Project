@@ -5,8 +5,8 @@
 #include "software_timer.h"
 #include "button.h"
 #include "traffic_light.h"
-// #include "lcd.h"
-// #include "dht20.h"
+#include "lcd.h"
+#include "dht20.h"
 
 /* 1. SYSTEM FSM STATES */
 #define INIT                0
