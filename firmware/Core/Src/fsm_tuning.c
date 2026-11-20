@@ -40,11 +40,13 @@ void fsm_tuning_run(void) {
             /* Increase / Decrease temp_red within [2..99] seconds */
             if (isButtonPressed(BTN_INC_SWITCH)) {
                 if (temp_red < 99) temp_red++;
+                else temp_red = 2;
                 // TRUNGDO: Update new temp_red value on LCD
                 lcd_show_tuning("TUNE RED", temp_red, "[+]INC [-]DEC");
             }
             if (isButtonPressed(BTN_DEC)) {
                 if (temp_red > 2) temp_red--;
+                else temp_red = 99;
                 // TRUNGDO: Update new temp_red value on LCD
                 lcd_show_tuning("TUNE RED", temp_red, "[+]INC [-]DEC");
             }
@@ -56,7 +58,7 @@ void fsm_tuning_run(void) {
                     lcd_show_tuning("TUNE RED", temp_red, "SAVED OK!");
                 } else {
                     // TRUNGDO: Print error warning on LCD
-                    lcd_show_tuning("TUNE RED", temp_red, "ERR: R!=G+A");
+                    lcd_show_tuning("TUNE RED", temp_red, "WARNING: R!=G+A");
                 }
             }
 
@@ -84,14 +86,16 @@ void fsm_tuning_run(void) {
                 setTimer(TIMER_BLINK, 500);
             }
 
-            /* Increase / Decrease temp_amber within [1..10] seconds */
+            /* Increase / Decrease temp_amber within [1..98] seconds */
             if (isButtonPressed(BTN_INC_SWITCH)) {
-                if (temp_amber < 10) temp_amber++;
+                if (temp_amber < 98) temp_amber++;
+                else temp_amber = 1;
                 // TRUNGDO: Update new temp_amber value on LCD
                 lcd_show_tuning("TUNE AMBER", temp_amber, "[+]INC [-]DEC");
             }
             if (isButtonPressed(BTN_DEC)) {
                 if (temp_amber > 1) temp_amber--;
+                else temp_amber = 98;
                 // TRUNGDO: Update new temp_amber value on LCD
                 lcd_show_tuning("TUNE AMBER", temp_amber, "[+]INC [-]DEC");
             }
@@ -103,7 +107,7 @@ void fsm_tuning_run(void) {
                     lcd_show_tuning("TUNE AMBER", temp_amber, "SAVED OK!");
                 } else {
                     // TRUNGDO: Print error warning on LCD
-                    lcd_show_tuning("TUNE AMBER", temp_amber, "ERR: R!=G+A");
+                    lcd_show_tuning("TUNE AMBER", temp_amber, "WARNING: R!=G+A");
                 }
             }
 
@@ -131,14 +135,16 @@ void fsm_tuning_run(void) {
                 setTimer(TIMER_BLINK, 500);
             }
 
-            /* Increase / Decrease temp_green within [1..90] seconds */
+            /* Increase / Decrease temp_green within [1..98] seconds */
             if (isButtonPressed(BTN_INC_SWITCH)) {
-                if (temp_green < 90) temp_green++;
+                if (temp_green < 98) temp_green++;
+                else temp_green = 1;
                 // TRUNGDO: Update new temp_green value on LCD
                 lcd_show_tuning("TUNE GREEN", temp_green, "[+]INC [-]DEC");
             }
             if (isButtonPressed(BTN_DEC)) {
                 if (temp_green > 1) temp_green--;
+                else temp_green = 98;
                 // TRUNGDO: Update new temp_green value on LCD
                 lcd_show_tuning("TUNE GREEN", temp_green, "[+]INC [-]DEC");
             }
@@ -150,7 +156,7 @@ void fsm_tuning_run(void) {
                     lcd_show_tuning("TUNE GREEN", temp_green, "SAVED OK!");
                 } else {
                     // TRUNGDO: Print error warning on LCD
-                    lcd_show_tuning("TUNE GREEN", temp_green, "ERR: R!=G+A");
+                    lcd_show_tuning("TUNE GREEN", temp_green, "WARNING: R!=G+A");
                 }
             }
 
@@ -161,6 +167,7 @@ void fsm_tuning_run(void) {
             break;
 
         default:
+            blink_state = 1;
             break;
     }
 }

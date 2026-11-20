@@ -31,7 +31,7 @@ void global_init(void) {
 
 /* Check timing constraint: Red == Green + Amber */
 uint8_t validate_and_apply_timing(void) {
-    if (temp_red >= 2 && temp_amber >= 1 && temp_green >= 1 &&
+    if (temp_red >= 2 && temp_red <= 99 && temp_amber >= 1 && temp_green >= 1 &&
         (temp_red == (temp_green + temp_amber))) {
         time_red   = temp_red;
         time_amber = temp_amber;

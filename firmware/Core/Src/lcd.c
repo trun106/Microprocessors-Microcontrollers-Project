@@ -19,6 +19,7 @@ extern I2C_HandleTypeDef hi2c1;
 
 static uint8_t lcd_type = LCD_TYPE_PCF8574;
 static uint8_t lcd_addr = (0x27 << 1);
+static uint8_t lcd_present = 0;
 
 static void lcd_busy_delay_ms(uint32_t ms) {
     for (volatile uint32_t m = 0; m < ms; m++) {
@@ -39,7 +40,7 @@ static void pcf8574_write_nibble(uint8_t nibble, uint8_t rs) {
     HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 2, 50);
 }
 
-static void pcf8574_send(uint8_t val, uint8_t rs) {
+static HAL_StatusTypeDef pcf8574_send(uint8_t val, uint8_t rs) {
     uint8_t rs_bl = (rs ? 0x01 : 0x00) | 0x08; /* Backlight ON */
     uint8_t high  = (val & 0xF0) | rs_bl;
     uint8_t low   = ((val << 4) & 0xF0) | rs_bl;
@@ -47,29 +48,62 @@ static void pcf8574_send(uint8_t val, uint8_t rs) {
         high | 0x04, high,
         low  | 0x04, low
     };
-    HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 4, 50);
+    return HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 4, 10);
+}
+
+static HAL_StatusTypeDef lcd_tx_byte(uint8_t val, uint8_t rs) {
+    if (!lcd_present) {
+        return HAL_ERROR;
+    }
+    if (lcd_type == LCD_TYPE_PCF8574) {
+        return pcf8574_send(val, rs);
+    }
+    uint8_t buf[2] = {rs ? 0x40 : 0x80, val};
+    return HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 2, 10);
+}
+
+static HAL_StatusTypeDef lcd_tx_cmd(uint8_t cmd) {
+    return lcd_tx_byte(cmd, 0);
+}
+
+static HAL_StatusTypeDef lcd_tx_data(uint8_t data) {
+    return lcd_tx_byte(data, 1);
+}
+
+static HAL_StatusTypeDef lcd_write_line(uint8_t row_cmd, const char *str) {
+    if (lcd_tx_cmd(row_cmd) != HAL_OK) {
+        return HAL_ERROR;
+    }
+    while (*str) {
+        if (lcd_tx_data((uint8_t)*str++) != HAL_OK) {
+            return HAL_ERROR;
+        }
+    }
+    return HAL_OK;
+}
+
+static void lcd_write_lines(const char *line1, const char *line2) {
+    if (!lcd_present) {
+        return;
+    }
+    if (lcd_write_line(0x80, line1) != HAL_OK) {
+        return;
+    }
+    (void)lcd_write_line(0xC0, line2);
 }
 
 void lcd_send_cmd(uint8_t cmd) {
-    if (lcd_type == LCD_TYPE_PCF8574) {
-        pcf8574_send(cmd, 0);
-    } else {
-        uint8_t buf[2] = {0x80, cmd};
-        HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 2, 50);
-    }
+    (void)lcd_tx_cmd(cmd);
 }
 
 void lcd_send_data(uint8_t data) {
-    if (lcd_type == LCD_TYPE_PCF8574) {
-        pcf8574_send(data, 1);
-    } else {
-        uint8_t buf[2] = {0x40, data};
-        HAL_I2C_Master_Transmit(&hi2c1, lcd_addr, buf, 2, 50);
-    }
+    (void)lcd_tx_data(data);
 }
 
 void lcd_clear(void) {
-    lcd_send_cmd(0x01);
+    if (!lcd_present || lcd_tx_cmd(0x01) != HAL_OK) {
+        return;
+    }
     /* ~1.6ms execution delay for HD44780 clear display without HAL_Delay */
     lcd_busy_delay_ms(2);
 }
@@ -84,8 +118,13 @@ void lcd_print_char(char c) {
 }
 
 void lcd_print_string(const char *str) {
+    if (!lcd_present) {
+        return;
+    }
     while (*str) {
-        lcd_print_char(*str++);
+        if (lcd_tx_data((uint8_t)*str++) != HAL_OK) {
+            return;
+        }
     }
 }
 
@@ -112,28 +151,43 @@ void lcd_print_float(float val, uint8_t decimals) {
 }
 
 void lcd_init(void) {
+    lcd_present = 0;
     lcd_busy_delay_ms(50);
 
     /* Detect device on I2C bus */
-    if (HAL_I2C_IsDeviceReady(&hi2c1, (0x27 << 1), 2, 20) == HAL_OK) {
-        lcd_type = LCD_TYPE_PCF8574;
-        lcd_addr = (0x27 << 1);
-    } else if (HAL_I2C_IsDeviceReady(&hi2c1, (0x3F << 1), 2, 20) == HAL_OK) {
-        lcd_type = LCD_TYPE_PCF8574;
-        lcd_addr = (0x3F << 1);
-    } else if (HAL_I2C_IsDeviceReady(&hi2c1, (0x3E << 1), 2, 20) == HAL_OK) {
-        lcd_type = LCD_TYPE_GROVE;
-        lcd_addr = (0x3E << 1);
-    } else {
+    static const uint8_t known_addrs[3] = {0x27, 0x3F, 0x3E};
+    for (uint8_t i = 0; i < 3; i++) {
+        HAL_StatusTypeDef st = HAL_I2C_IsDeviceReady(&hi2c1, (known_addrs[i] << 1), 2, 20);
+        if (st == HAL_OK) {
+            lcd_addr = (known_addrs[i] << 1);
+            lcd_type = (known_addrs[i] == 0x3E) ? LCD_TYPE_GROVE : LCD_TYPE_PCF8574;
+            lcd_present = 1;
+            break;
+        }
+        if (st == HAL_BUSY) {
+            return;
+        }
+    }
+
+    if (!lcd_present) {
         /* General scan fallback (skipping DHT20 address 0x38) */
         for (uint8_t a = 1; a < 128; a++) {
-            if (a != 0x38 && HAL_I2C_IsDeviceReady(&hi2c1, (a << 1), 1, 10) == HAL_OK) {
+            if (a == 0x38) continue;
+            HAL_StatusTypeDef st = HAL_I2C_IsDeviceReady(&hi2c1, (a << 1), 1, 10);
+            if (st == HAL_OK) {
                 lcd_addr = (a << 1);
-                if (a == 0x3E) lcd_type = LCD_TYPE_GROVE;
-                else lcd_type = LCD_TYPE_PCF8574;
+                lcd_type = (a == 0x3E) ? LCD_TYPE_GROVE : LCD_TYPE_PCF8574;
+                lcd_present = 1;
+                break;
+            }
+            if (st == HAL_BUSY) {
                 break;
             }
         }
+    }
+
+    if (!lcd_present) {
+        return;
     }
 
     if (lcd_type == LCD_TYPE_PCF8574) {
@@ -200,6 +254,8 @@ static void format_temp_hum(char *buf, size_t size, float temp, float hum) {
 }
 
 void lcd_show_auto(int r1_color, int r1_time, int r2_color, int r2_time) {
+    if (!lcd_present) return;
+
     char line1[32];
     char line2[32];
 
@@ -215,13 +271,12 @@ void lcd_show_auto(int r1_color, int r1_time, int r2_color, int r2_time) {
         snprintf(line2, sizeof(line2), "T:--.-C  H:--.-%%");
     }
 
-    lcd_set_cursor(0, 0);
-    lcd_print_string(line1);
-    lcd_set_cursor(1, 0);
-    lcd_print_string(line2);
+    lcd_write_lines(line1, line2);
 }
 
 void lcd_show_manual(const char *status_str) {
+    if (!lcd_present) return;
+
     char line1[32];
     char line2[32];
 
@@ -235,13 +290,12 @@ void lcd_show_manual(const char *status_str) {
         snprintf(line2, sizeof(line2), "T:--.-C  H:--.-%%");
     }
 
-    lcd_set_cursor(0, 0);
-    lcd_print_string(line1);
-    lcd_set_cursor(1, 0);
-    lcd_print_string(line2);
+    lcd_write_lines(line1, line2);
 }
 
 void lcd_show_tuning(const char *title, int val, const char *msg) {
+    if (!lcd_present) return;
+
     char line1[32];
     char line2[32];
 
@@ -251,8 +305,5 @@ void lcd_show_tuning(const char *title, int val, const char *msg) {
     /* Line 2: e.g. "[+]INC [-]DEC   " or "SAVED OK!       " */
     snprintf(line2, sizeof(line2), "%-16s", msg);
 
-    lcd_set_cursor(0, 0);
-    lcd_print_string(line1);
-    lcd_set_cursor(1, 0);
-    lcd_print_string(line2);
+    lcd_write_lines(line1, line2);
 }
