@@ -9,10 +9,8 @@ static void transition_auto_to_manual(int next_manual_state, uint8_t is_amber) {
     setTimer(TIMER_1SEC, 1000); /* Periodic 1s refresh for DHT20 on Manual LCD */
     if (is_amber) {
         setTimer(TIMER_TRAFFIC, time_amber * 1000);
-        // TRUNGDO: Update LCD "WAIT AMBER..."
         lcd_show_manual("WAIT AMBER...");
     } else {
-        // TRUNGDO: Update LCD manual mode state
         lcd_show_manual(next_manual_state == MAN_RED1_GREEN2 ? "R1 - G2" : "G1 - R2");
     }
 }
@@ -31,19 +29,16 @@ void fsm_automatic_run(void) {
             count_road1 = time_red;
             count_road2 = time_green;
             status = AUTO_RED1_GREEN2;
-            // HUYDO: Set initial traffic light state
             traffic_set(1, RED);
             traffic_set(2, GREEN);
             button_clear_all();
             setTimer(TIMER_TRAFFIC, time_green * 1000);
             setTimer(TIMER_1SEC, 1000);
-            // TRUNGDO: Initialize LCD screen for AUTO mode
             lcd_clear();
             lcd_show_auto(RED, count_road1, GREEN, count_road2);
             break;
 
         case AUTO_RED1_GREEN2:
-            // HUYDO: Set Road 1 RED, Road 2 GREEN using traffic_set()
             traffic_set(1, RED);
             traffic_set(2, GREEN);
 
@@ -54,11 +49,8 @@ void fsm_automatic_run(void) {
                 count_road2 = time_amber;
                 setTimer(TIMER_TRAFFIC, time_amber * 1000);
                 setTimer(TIMER_1SEC, 1000);
-                // TRUNGDO: Update LCD on phase transition
                 lcd_show_auto(RED, count_road1, AMBER, count_road2);
             } else if (timer_flag[TIMER_1SEC] == 1) {
-                // TRUNGDO: Check timer_flag[TIMER_1SEC] == 1 to decrement count_road1,
-                //          count_road2, update LCD, and call setTimer(TIMER_1SEC, 1000)
                 if (count_road1 > 0) count_road1--;
                 if (count_road2 > 0) count_road2--;
                 lcd_show_auto(RED, count_road1, GREEN, count_road2);
@@ -77,7 +69,6 @@ void fsm_automatic_run(void) {
             break;
 
         case AUTO_RED1_AMBER2:
-            // HUYDO: Set Road 1 RED, Road 2 AMBER using traffic_set()
             traffic_set(1, RED);
             traffic_set(2, AMBER);
 
@@ -88,11 +79,8 @@ void fsm_automatic_run(void) {
                 count_road2 = time_red;
                 setTimer(TIMER_TRAFFIC, time_green * 1000);
                 setTimer(TIMER_1SEC, 1000);
-                // TRUNGDO: Update LCD on phase transition
                 lcd_show_auto(GREEN, count_road1, RED, count_road2);
             } else if (timer_flag[TIMER_1SEC] == 1) {
-                // TRUNGDO: Check timer_flag[TIMER_1SEC] == 1 to decrement count_road1,
-                //          count_road2, update LCD, and call setTimer(TIMER_1SEC, 1000)
                 if (count_road1 > 0) count_road1--;
                 if (count_road2 > 0) count_road2--;
                 lcd_show_auto(RED, count_road1, AMBER, count_road2);
@@ -110,7 +98,6 @@ void fsm_automatic_run(void) {
             break;
 
         case AUTO_GREEN1_RED2:
-            // HUYDO: Set Road 1 GREEN, Road 2 RED using traffic_set()
             traffic_set(1, GREEN);
             traffic_set(2, RED);
 
@@ -121,11 +108,8 @@ void fsm_automatic_run(void) {
                 if (count_road2 > 0) count_road2--;
                 setTimer(TIMER_TRAFFIC, time_amber * 1000);
                 setTimer(TIMER_1SEC, 1000);
-                // TRUNGDO: Update LCD on phase transition
                 lcd_show_auto(AMBER, count_road1, RED, count_road2);
             } else if (timer_flag[TIMER_1SEC] == 1) {
-                // TRUNGDO: Check timer_flag[TIMER_1SEC] == 1 to decrement count_road1,
-                //          count_road2, update LCD, and call setTimer(TIMER_1SEC, 1000)
                 if (count_road1 > 0) count_road1--;
                 if (count_road2 > 0) count_road2--;
                 lcd_show_auto(GREEN, count_road1, RED, count_road2);
@@ -143,7 +127,6 @@ void fsm_automatic_run(void) {
             break;
 
         case AUTO_AMBER1_RED2:
-            // TRUNGDO: Set Road 1 AMBER, Road 2 RED using traffic_set()
             traffic_set(1, AMBER);
             traffic_set(2, RED);
 
@@ -154,11 +137,8 @@ void fsm_automatic_run(void) {
                 count_road2 = time_green;
                 setTimer(TIMER_TRAFFIC, time_green * 1000);
                 setTimer(TIMER_1SEC, 1000);
-                // TRUNGDO: Update LCD on phase transition
                 lcd_show_auto(RED, count_road1, GREEN, count_road2);
             } else if (timer_flag[TIMER_1SEC] == 1) {
-                // TRUNGDO: Check timer_flag[TIMER_1SEC] == 1 to decrement count_road1,
-                //          count_road2, update LCD, and call setTimer(TIMER_1SEC, 1000)
                 if (count_road1 > 0) count_road1--;
                 if (count_road2 > 0) count_road2--;
                 lcd_show_auto(AMBER, count_road1, RED, count_road2);
