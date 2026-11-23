@@ -59,7 +59,7 @@ extern int temp_green;
 extern int count_road1;
 extern int count_road2;
 
-/* Initialization and timing constraint validation functions (assigned to Tu) */
+/* Initialization and timing constraint validation functions */
 void global_init(void);
 uint8_t validate_and_apply_timing(void);
 

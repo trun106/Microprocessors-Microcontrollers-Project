@@ -11,8 +11,8 @@
 // 2 signals -> 4 states combination table (from project manual section 3.2):
 // (Signal A, Signal B)
 // (0, 0) -> OFF
-// (0, 1) -> GREEN
-// (1, 0) -> AMBER
+// (0, 1) -> AMBER
+// (1, 0) -> GREEN
 // (1, 1) -> RED
 
 void traffic_init(void) {
@@ -26,12 +26,12 @@ void traffic_set(int road, int color) {
 
     switch (color) {
         case GREEN:
-            pinA = GPIO_PIN_RESET;
-            pinB = GPIO_PIN_SET;
-            break;
-        case AMBER:
             pinA = GPIO_PIN_SET;
             pinB = GPIO_PIN_RESET;
+            break;
+        case AMBER:
+            pinA = GPIO_PIN_RESET;
+            pinB = GPIO_PIN_SET;
             break;
         case RED:
             pinA = GPIO_PIN_SET;

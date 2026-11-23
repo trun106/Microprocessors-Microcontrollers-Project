@@ -14,6 +14,7 @@ extern I2C_HandleTypeDef hi2c1;
 float dht20_temperature = 0.0f;
 float dht20_humidity = 0.0f;
 uint8_t dht20_valid = 0;
+static uint8_t dht20_present = 0;
 
 static void dht20_busy_delay_ms(uint32_t ms) {
     for (volatile uint32_t m = 0; m < ms; m++) {
@@ -37,6 +38,7 @@ static uint8_t dht20_calc_crc(uint8_t *data, uint8_t len) {
 }
 
 uint8_t dht20_init(void) {
+    dht20_present = 0;
     dht20_busy_delay_ms(100); // Wait 100ms after power-on per datasheet
 
     if (HAL_I2C_IsDeviceReady(&hi2c1, DHT20_I2C_ADDR, 2, 50) != HAL_OK) {
@@ -50,6 +52,7 @@ uint8_t dht20_init(void) {
             HAL_I2C_Master_Transmit(&hi2c1, DHT20_I2C_ADDR, init_cmd, 3, 50);
             dht20_busy_delay_ms(10);
         }
+        dht20_present = 1;
         return 1;
     }
     return 0;
@@ -91,11 +94,13 @@ uint8_t dht20_read(float *temperature, float *humidity) {
     return 0;
 }
 
-/* Periodic task: sends trigger command and schedules one-shot read task after 80ms (8 ticks) */
+/* Periodic task: sends trigger command and schedules one-shot read task after 90ms (9 ticks) */
 void dht20_task(void) {
+    if (!dht20_present) return;
+
     uint8_t trigger_cmd[3] = {0xAC, 0x33, 0x00};
     if (HAL_I2C_Master_Transmit(&hi2c1, DHT20_I2C_ADDR, trigger_cmd, 3, 50) == HAL_OK) {
-        /* Schedule one-shot task to read after 80ms (8 ticks of 10ms) without any HAL_Delay */
-        SCH_Add_Task(dht20_read_callback, 8, 0);
+        /* Schedule one-shot task to read after 90ms (9 ticks of 10ms) without any HAL_Delay */
+        SCH_Add_Task(dht20_read_callback, 9, 0);
     }
 }
