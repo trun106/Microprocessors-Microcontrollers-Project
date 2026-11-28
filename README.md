@@ -1,16 +1,6 @@
 # Microprocessors-Microcontrollers-Project
 The implementation of a traffic light system for a two-road intersection on the XNUCLEO-F103RB board (STM32F103RB chip).
 
-## Clone Repository
-```bash
-git clone https://github.com/trun106/Microprocessors-Microcontrollers-Project.git
-```
-
-Or using SSH:
-```bash
-git clone git@github.com:trun106/Microprocessors-Microcontrollers-Project.git
-```
-
 ## Team Members
 | No. | Full Name | Student ID |
 | :---: | :--- | :---: |
@@ -76,3 +66,13 @@ Microprocessors-Microcontrollers-Project/
 - **BTN_3 (`PC7` / `D9`)**: Decrease duration in Tuning mode (supports hold-to-repeat).
 - **BTN_4 (`PB6` / `D10`)**: Confirm & validate duration constraint (`Red == Green + Amber`) in Tuning mode.
 - **BTN_USER (`PC13`)**: Emergency reset back to default Automatic mode (`Red = 5s, Green = 3s, Amber = 2s`).
+
+## Clone Repository
+```bash
+git clone https://github.com/trun106/Microprocessors-Microcontrollers-Project.git
+```
+
+Or using SSH:
+```bash
+git clone git@github.com:trun106/Microprocessors-Microcontrollers-Project.git
+```
