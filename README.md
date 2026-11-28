@@ -60,6 +60,13 @@ Microprocessors-Microcontrollers-Project/
             └── fsm_tuning.c      # Duration tuning UI, LED blinking, and constraint checking
 ```
 
+## Build & Flashing Instructions
+1. Open **STM32CubeIDE**.
+2. Go to **File → Open Projects from File System...** and select the `firmware/` directory.
+3. Build the project by clicking the **Build** icon (or `Ctrl + B`).
+4. Connect the **XNUCLEO-F103RB** board via USB (ST-Link).
+5. Click **Run** (or `Ctrl + F11`) to flash the firmware onto the STM32F103RB MCU.
+
 ## Operation
 - **BTN_1 (`PA8` / `D7`)**: Switch between **Automatic → Manual → Tuning (Red → Amber → Green) → Automatic**.
 - **BTN_2 (`PA9` / `D8`)**: Switch lanes in Manual mode; increase duration in Tuning mode (supports hold-to-repeat).
